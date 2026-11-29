@@ -175,7 +175,7 @@
   }
   function cityUI() {
     const t = cityTotals(), p = P(), T = p.T, far = t.pop - t.p1;
-    $("stat").innerHTML = `${tile(pc(t.p1, t.pop), `residents within ${T} min`, 80, 60)}${tile(pc(t.U1, t.U), `on foot within ${T} min`, 80, 60)}${tile(pc(t.p20, t.pop), "everyone within 20 minutes", 99, 95)}<div class="unr"><b>${nf(t.pop / Math.max(1, t.n))}</b><span>residents per open restroom, citywide</span></div><div class="unr"><b>${nf(t.g45)}</b><span>blocks in tier 4–5</span></div>`;
+    $("stat").innerHTML = `${tile(pc(t.p1, t.pop), `residents within ${T} min`, 80, 60)}${tile(pc(t.U1, t.U), `on foot within ${T} min`, 80, 60)}${tile(pc(t.p20, t.pop), "everyone within 20 minutes", 99, 95)}<div class="unr"><b>${nf(t.pop / Math.max(1, t.n))}</b><span>residents per restroom · all of NYC</span></div><div class="unr"><b>${nf(t.g45)}</b><span>blocks in tier 4–5</span></div>`;
     const ranked = CITY.ds.slice().sort((a, b) => b.far - a.far), top3 = ranked.slice(0, 3).map((d) => `<a href="#" data-v6cd="${d.id}">${esc(d.name.split(" · ")[0])}</a>`).join(", ");
     const dsum = t.dc.reduce((a, b) => a + b, 0), di = t.dc.indexOf(Math.max(...t.dc));
     const boro = {}; CITY.ds.forEach((d) => { const b = d.id[0]; boro[b] = boro[b] || { far: 0, pop: 0 }; boro[b].far += d.far; boro[b].pop += d.pop; });
@@ -184,7 +184,7 @@
     const F = [
       [cmp, `of New Yorkers live more than a 10-minute walk from a public restroom on the City's own list, by FLUSHING's count. <b>The City counts 20.1%.</b>`],
       [strict, `are out of reach if only restrooms open today, <b>year-round and accessible</b> count.`],
-      [nf(far), `residents are beyond a ${T}-minute walk on this map's settings. The most are in ${top3}.`],
+      [(t.pop ? ((far / t.pop) * 100).toFixed(1) : "–") + "%", `(${nf(far)} residents) are beyond a ${T}-minute walk on this map's current settings (restrooms open now${st.ops && st.ops.Subway === false ? ", subway station restrooms off" : ""}${st.acc ? ", accessible only" : ""}). This is the first tile read the other way. The most are in ${top3}.`],
       [pc(bw[1].far, bw[1].pop) + "%", `of <b>${BOROS[bw[0]]}</b> residents are beyond the walk, the highest share of any borough.`],
       [pc(t.dc[di], dsum) + "%", `of blocks that need a restroom get their tier from <b>${DRV[di]}</b>.`],
     ];
@@ -491,9 +491,19 @@
     }
   }
   // tile wording: what the second number means
+  // 6i: the NYC figure is counted live, on the same settings and the same rule as the district figure and the city view
+  function nycRatio() {
+    let n = 0, pop = 0;
+    DATA.order.forEach((k) => { if (!DATA.d[k]) return; const K = prep(DATA.d[k]); n += allRest(K).filter((r) => r.t !== "User" && inDist(K, r) && isCounted(K, r)).length; K.blocks.forEach((b) => (pop += b.pop)); });
+    return n ? pop / n : null;
+  }
+  window.V6nycRatio = nycRatio;
   function ratioFix() {
-    const r = document.querySelector("#stat .v54ratio span"); if (!r || CITY.on) return;
-    r.innerHTML = r.innerHTML.replace(/residents per open restroom\s*\(city ([\d,]+)\)/, "residents per restroom · NYC $1");
+    const tl = document.querySelector("#stat .v54ratio"), r = tl && tl.querySelector("span"); if (!r || CITY.on) return;
+    let v = null; try { v = nycRatio(); } catch (e) {}
+    const city = v ? nf(v) : (r.textContent.match(/city ([\d,]+)/) || [])[1];
+    r.textContent = "residents per restroom" + (city ? " · NYC " + city : "");
+    if (v && tl.title) tl.title = tl.title.replace(/Citywide: about [\d,–]+ residents/, "Citywide: about " + nf(v) + " residents");
   }
 
   /* ---------- 6. lens panels ---------- */
@@ -940,8 +950,18 @@
   if (topEl && navEl && !document.getElementById("v6bar")) {
     const bar = document.createElement("div"); bar.id = "v6bar"; bar.className = "top v6bar";
     topEl.after(bar); bar.appendChild(navEl);
-    window.addEventListener("scroll", () => bar.classList.toggle("v6stuck", bar.getBoundingClientRect().top <= 0.5 && scrollY > 0), { passive: true });
   }
+  // 6i: the opened "how the tiles are rated" table and note get their own full-width row under the tiles, so they never sit on top of them
+  const rkFix = () => {
+    const key = $("ragkey"), dock = key && key.closest(".v51dock"); if (!dock) return;
+    let row = $("v6rkrow"); if (!row) { row = document.createElement("div"); row.id = "v6rkrow"; row.className = "v6rkrow"; row.hidden = true; dock.appendChild(row); }
+    else if (row.parentElement !== dock) dock.appendChild(row);
+    [...key.children].forEach((c) => { if (c.tagName !== "SUMMARY") row.appendChild(c); });
+    row.hidden = !key.open;
+    if (!key.dataset.v6rk) { key.dataset.v6rk = "1"; key.addEventListener("toggle", rkFix); }
+  };
+  rkFix(); setTimeout(rkFix, 600); setTimeout(rkFix, 2000);
+  new MutationObserver(() => { const k = $("ragkey"); if (k && [...k.children].some((c) => c.tagName !== "SUMMARY")) rkFix(); }).observe(document.body, { childList: true, subtree: true });
   // a quick second tap on a map button is two zoom steps, never a page zoom
   document.addEventListener("dblclick", (e) => { if (e.target.closest && e.target.closest("#mapbox button, .zoom button, .v6czoom button")) e.preventDefault(); }, true);
 

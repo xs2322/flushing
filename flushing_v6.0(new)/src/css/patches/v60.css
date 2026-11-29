@@ -219,3 +219,20 @@ button, .btn, #mapbox, #mapbox *, .zoom button, .v6czoom button, select, a { tou
 :root.v6 .top.v6bar.v6stuck { border-radius: 0 0 12px 12px !important; box-shadow: 0 6px 16px rgb(0 0 0 / 0.16); }
 :root.v6[data-theme="dark"] .top.v6bar, :root.v6.dark .top.v6bar { background: #2b3038 !important; border-color: #3a414b; }
 @media (prefers-color-scheme: dark) { :root.v6:not([data-theme="light"]) .top.v6bar { background: #2b3038 !important; border-color: #3a414b; } }
+
+/* ================= 6i ================= */
+/* no sticky header: the grey menu bar stays where it is, under the hero */
+:root.v6 .top.v6bar { position: relative !important; top: auto !important; }
+:root.v6 [id^="tab-"] { scroll-margin-top: 8px; }
+/* the tile-rating table and note open in a full-width row under the tiles */
+:root.v6 .v51dock > .v6rkrow { grid-column: 1 / -1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 12px; align-items: start; margin-top: 2px; }
+:root.v6 .v51dock > .v6rkrow[hidden] { display: none; }
+:root.v6 .v6rkrow table { width: 100%; table-layout: auto !important; margin: 0 !important; }
+:root.v6 .v6rkrow table td, :root.v6 .v6rkrow table th { white-space: normal; vertical-align: top; }
+:root.v6 .v6rkrow > :not(table) { margin: 0 !important; }
+@media (max-width: 899px) { :root.v6 .v51dock > .v6rkrow { grid-template-columns: minmax(0, 1fr); } }
+:root.v6 .v6rkrow > * { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px !important; font-size: 12.5px; line-height: 1.45; }
+:root.v6 .v6rkrow table { border-collapse: separate; border-spacing: 0; }
+:root.v6 .v6rkrow td, :root.v6 .v6rkrow th { padding: 4px 8px !important; text-align: left; }
+:root.v6 .v6rkrow td:nth-child(n+2):nth-child(-n+4), :root.v6 .v6rkrow th:nth-child(n+2):nth-child(-n+4) { white-space: nowrap; }
+@media (max-width: 899px) { :root.v6 .v6rkrow td:nth-child(5), :root.v6 .v6rkrow th:nth-child(5) { display: none; } }
