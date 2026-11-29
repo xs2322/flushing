@@ -1,0 +1,221 @@
+/* ================= v6.0 (6b): the v5.5 layout with the 28 Nov review list ================= */
+:root.v6 { --wc: #0b5f6b; }
+:root.v6[data-theme="dark"] { --wc: #2fa3b3; }
+/* no blue highlight on the selected block's card or the tiles */
+:root.v6 .side.hassel .o-detail, :root.v6 #side.hassel .o-detail { border: 1px solid var(--line) !important; }
+:root.v6 .v51dock #stat > div.v51flash { animation: none !important; }
+/* the hero: no stamp; the intro is one plain line */
+:root.v6 .titlecard .sub { margin-top: 6px; }
+/* lens question: the question only */
+:root.v6 .lensq .small { display: none !important; }
+/* the tile's second number */
+#stat .v54ratio span em { display: block; font-style: normal; color: var(--muted); }
+
+/* ---------- Entire city ---------- */
+#v6city { position: absolute; inset: 0; width: 100%; height: 100%; display: none; touch-action: pan-y; cursor: grab; z-index: 1; }
+:root.v6cityon #v6city { display: block; }
+:root.v6cityon #map, :root.v6cityon #mapbox > .zoom, :root.v6cityon #mapbox .v54empty { visibility: hidden !important; }
+.v6czoom { display: none; position: absolute; left: 11px; bottom: 11px; z-index: 3; flex-direction: column; gap: 5px; }
+:root.v6cityon .v6czoom { display: flex; }
+.v6czoom button { width: 39px; height: 39px; font-size: 20px; font-weight: 700; background: var(--panel); color: var(--ink); border: 1.5px solid var(--ink); border-radius: 6px; cursor: pointer; }
+.v6cbg { fill: var(--water); }
+.v6cd { cursor: pointer; }
+.v6cd .v6out { fill: none; stroke: var(--ink); stroke-width: 0.8px; vector-effect: non-scaling-stroke; opacity: 0.5; }
+.v6cd:hover .v6out { stroke-width: 2.6px; opacity: 1; }
+.v6lb { text-anchor: middle; dominant-baseline: central; font-weight: 700; fill: var(--ink); stroke: var(--panel); paint-order: stroke; pointer-events: none; font-family: system-ui, sans-serif; }
+.v6cr { fill: var(--wc); stroke: #fff; stroke-width: 0.8px; vector-effect: non-scaling-stroke; }
+.v6busy { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 4; background: var(--panel); color: var(--ink); border: 1.5px solid var(--ink); border-radius: 8px; padding: 10px 16px; font-weight: 700; }
+.v6ctip, .v6ftip { position: absolute; z-index: 5; max-width: 240px; background: var(--panel); color: var(--ink); border: 1.5px solid var(--ink); border-radius: 8px; padding: 8px 10px; font-size: 13px; line-height: 1.4; pointer-events: none; box-shadow: 0 4px 14px rgb(0 0 0 / 0.18); }
+.v6ctip b, .v6ftip b { font-size: 14px; }
+.v6ctip > b, .v6ftip > b, .v6ctip span, .v6ftip span { display: block; }
+.v6ctip em, .v6ftip em { display: block; font-style: normal; color: var(--muted); font-size: 12px; margin-top: 3px; }
+/* lenses wait for a district */
+:root.v6cityon #lensbar .v54lens, :root.v6cityon #lensbar .lenstabs { opacity: 0.4; pointer-events: none; filter: grayscale(1); }
+.v6lensnote { margin: 0 0 6px; font-size: 13px; font-weight: 700; color: var(--muted); }
+:root.v6cityon #lens, :root.v6cityon #picks { display: none !important; }
+.v6city5 h3 { font-size: 16px; margin: 0 0 8px; }
+.v6city5 ol { margin: 0 0 14px; padding-left: 20px; display: grid; gap: 7px; font-size: 14px; line-height: 1.45; }
+.v6city5 ol li > b:first-child { font-size: 17px; }
+.v6rank li span { color: var(--muted); font-size: 12.5px; }
+
+/* ---------- map symbols ---------- */
+.dot.v6wc { display: inline-block; width: 13px; height: 13px; border-radius: 3px; background: var(--wc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-7 -7 14 14'%3E%3Cpath fill='%23fff' d='M-2.6 -3.6h5.2v2h-5.2z M-3.4 -0.9h6.8a3.4 3.2 0 0 1 -6.8 0z M-1.3 2.2h2.6v1.9h-2.6z'/%3E%3C/svg%3E") center/100% no-repeat !important; border: 0 !important; margin-right: 5px; vertical-align: -2px; }
+.v6xs { display: inline-grid; place-items: center; width: 13px; height: 13px; border-radius: 2px; background: var(--cv-out, #c0392b); color: #fff; font-size: 10px; font-weight: 800; margin-right: 5px; vertical-align: -2px; line-height: 1; }
+.v6dia { display: inline-block; width: 9px; height: 9px; background: #b8860b; transform: rotate(45deg); margin: 0 6px 0 2px; }
+:root.v6clean #map .v6stn, :root.v6clean #map .v6dc, :root.v6clean #map .lb.pk, :root.v6clean #map .lb.stn, :root.v6clean #legend .v6ctxl { display: none !important; }
+#map .v6bidl { fill: var(--bid); font-weight: 700; }
+.v6pulse { fill: none; stroke: var(--accent); animation: v6pulse 0.9s ease-out 3; pointer-events: none; }
+@keyframes v6pulse { from { opacity: 1; transform-box: fill-box; transform-origin: center; transform: scale(0.4); } to { opacity: 0; transform-box: fill-box; transform-origin: center; transform: scale(1.6); } }
+@media (prefers-reduced-motion: reduce) { .v6pulse { animation: none; } }
+
+/* ---------- lens panels ---------- */
+#lens, #detail, #picks { overflow-wrap: anywhere; }
+.v6more { margin: 8px 0; border-top: 1px solid var(--line); }
+.v6more > summary { cursor: pointer; padding: 8px 0; font-weight: 700; color: var(--accent); }
+.v6rule { border-left: 4px solid var(--ink); padding: 6px 10px; margin: 8px 0 !important; }
+.v6zctl { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin: 8px 0; font-size: 14px; }
+.v6zctl select { margin-left: 6px; }
+.v6kinds { display: grid; gap: 6px; margin: 8px 0; }
+.v6kinds label { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.v6kinds label b { margin-left: auto; }
+.v6kinds i { width: 12px; height: 12px; display: inline-block; flex: none; }
+.v6kinds i.c { border-radius: 50%; }
+.v6go { font-weight: 700; white-space: nowrap; }
+
+/* ---------- the guide (replaces Pip) ---------- */
+#v52pip { display: none !important; }
+.v6guide { position: fixed; z-index: 1000; left: 50%; bottom: 18px; transform: translateX(-50%); width: min(540px, calc(100vw - 24px)); }
+.v6gbox { position: relative; background: var(--panel); color: var(--ink); border: 2px solid var(--ink); border-radius: 10px; padding: 16px 18px 14px; box-shadow: 0 10px 34px rgb(0 0 0 / 0.25); font-size: 15px; line-height: 1.5; max-height: 60vh; overflow: auto; }
+.v6gbox h3 { margin: 0 32px 6px 0; font-size: 17px; }
+.v6gbox p { margin: 0 0 8px; }
+.v6gl { font-size: 14px; }
+.v6gp { margin: 0 0 8px; padding-left: 20px; font-size: 14px; }
+.v6gx { position: absolute; right: 10px; top: 8px; background: none; border: 0; font-size: 18px; cursor: pointer; color: var(--ink); }
+.v6gbtns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+.v6gsp { flex: 1; }
+
+/* ---------- pages ---------- */
+.v6hr { border: 0; border-top: 2px solid var(--ink); margin: 16px 0 12px; width: 100%; flex-basis: 100%; }
+.v6cmp { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin: 12px 0; }
+.v6cmp > div { border: 1.5px solid var(--ink); border-radius: 8px; padding: 12px 14px; }
+.v6cmp > div.hot { background: var(--g5); color: #fff; border-color: var(--g5); }
+.v6cmp > div > b { display: block; font-size: 32px; line-height: 1.05; font-family: var(--display, inherit); margin-bottom: 6px; }
+.v6cmp span { font-size: 14px; line-height: 1.45; display: block; }
+.v6verdict { font-size: 16px; border-left: 4px solid var(--ink); padding: 4px 0 4px 12px; max-width: 70ch; }
+.v6let { list-style: none; padding: 0; margin: 8px 0 14px; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 10px 18px; font-size: 14.5px; }
+.v6let li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 8px; align-items: start; }
+.v6let li > b { color: #fff; width: 24px; height: 24px; border-radius: 5px; display: grid; place-items: center; font-size: 13px; }
+@media (max-width: 899px) { .v6guide { bottom: 10px; } .v6gbox { max-height: 52vh; } }
+
+/* ================= 6c quick fixes ================= */
+/* London plane trees in the header art: dark leaves and mottled bark follow each header palette */
+.hero .v6leafd { fill: color-mix(in srgb, var(--h-leaf) 62%, #000); }
+.hero .v6bark { fill: color-mix(in srgb, var(--h-trunk) 30%, #e9e1bd); }
+/* the lens bar no longer sticks over the map card and panel while scrolling */
+:root.v6 .lenscard { position: static !important; box-shadow: none !important; }
+/* "How the tiles are rated": a small link under the tiles */
+.v6rk { margin: 2px 0 6px !important; border: 0 !important; padding: 0 !important; background: none !important; }
+.v6rk > summary { font-size: 12px !important; font-weight: 600 !important; color: var(--accent) !important; text-decoration: underline; cursor: pointer; list-style: none; padding: 0 !important; }
+.v6rk > summary::-webkit-details-marker { display: none; }
+.v6rk[open] > summary { margin-bottom: 6px; }
+/* lens panels: one text size for every lens, as in Coverage/ADA */
+#lens h3 { font-size: 17px !important; line-height: 1.25; }
+#lens p, #lens li, #lens td, #lens th, #lens label { font-size: 14px !important; line-height: 1.5; }
+#lens .stat > div > b, #lens .lstat > div > b, #lens .stat b:first-child { font-size: 20px !important; line-height: 1.15 !important; }
+#lens .stat > div > span, #lens .lstat > div > span { font-size: 13px !important; line-height: 1.4 !important; }
+#lens .lensq b { font-size: 14.5px !important; }
+#lens table { font-size: 13px !important; }
+/* in any lens but Sites, the empty "Click a block" card and the district summary step aside */
+:root.v6lens #side .o-facts, :root.v6lens #detail.v6empty { display: none !important; }
+/* a setting pulled back into range */
+input.v6fix { outline: 3px solid var(--mid); outline-offset: 1px; }
+.v6gone { display: none !important; }
+
+/* ================= 6d ================= */
+/* header art, day palette: clearer steps between layers (far skyline paler, buildings and viaduct darker, train
+   lighter), leaves separated from brick by lightness, and no red-next-to-green awnings */
+@media (prefers-color-scheme: light) { :root.v6:not([data-theme="dark"]) {
+  --h-far:#cddce6; --h-farwin:#eef4f8; --h-mid:#8eaabd; --h-midtop:#a4bfd0;
+  --h-brick:#a3513b; --h-bricksh:#843f2e; --h-brickwin:#4f2219; --h-cornice:#e3c7b1; --h-sill:#efd8c6;
+  --h-via:#1f3a45; --h-via2:#3f6676; --h-train:#e9eef1; --h-trainhi:#ffffff; --h-trainst:#6f2a8f;
+  --h-leaf:#6aad5f; --h-leaf2:#b3dc8a; --h-awn2:#2f6fb3; --h-front:#2f5566;
+} }
+:root.v6[data-theme="light"] {
+  --h-far:#cddce6; --h-farwin:#eef4f8; --h-mid:#8eaabd; --h-midtop:#a4bfd0;
+  --h-brick:#a3513b; --h-bricksh:#843f2e; --h-brickwin:#4f2219; --h-cornice:#e3c7b1; --h-sill:#efd8c6;
+  --h-via:#1f3a45; --h-via2:#3f6676; --h-train:#e9eef1; --h-trainhi:#ffffff; --h-trainst:#6f2a8f;
+  --h-leaf:#6aad5f; --h-leaf2:#b3dc8a; --h-awn2:#2f6fb3; --h-front:#2f5566;
+}
+/* the tile-rating link sits in the district column */
+.v51dk-d .v6rk { margin: 4px 0 0 !important; }
+.v51dk-d .v6rk[open] { position: relative; z-index: 5; }
+.v51dk-d .v6rk[open] > :not(summary) { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px; box-shadow: 0 6px 18px rgb(0 0 0 / 0.12); width: min(720px, 90vw); }
+/* the search row no longer sticks while scrolling (no gap above Settings / Tour / search) */
+:root.v6 .v51mapcard .v52tools { position: static !important; margin: 0 !important; padding: 0 !important; }
+/* nearest restroom to me */
+#map .v6ring { fill: none; stroke: var(--accent); stroke-dasharray: none; pointer-events: none; }
+#map .v6you { fill: #1a73e0; stroke: #fff; pointer-events: none; }
+.v6merow { margin: 0 0 12px; align-items: center; gap: 10px; }
+/* How it works: the one-block example */
+.v6onehead { border-left: 6px solid var(--tc, var(--line)); background: color-mix(in srgb, var(--tc, var(--line)) 12%, var(--panel)); border-radius: 0 10px 10px 0; padding: 10px 14px; margin: 0 0 12px; line-height: 1.6; }
+.v6kicker { margin: 0 0 2px; font-size: 11.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.v6lt { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 5px; color: #fff; font-weight: 800; font-size: 13px; }
+.v6tc { display: inline-block; padding: 1px 8px; border-radius: 999px; font-weight: 700; font-size: 12.5px; white-space: nowrap; border: 1px solid rgb(0 0 0 / 0.15); }
+.v6tc.ok { background: color-mix(in srgb, var(--yes) 25%, var(--panel)); }
+.v6tc.off { background: var(--panel); color: var(--muted); }
+tr.v6grow td { background: color-mix(in srgb, var(--tc) 14%, var(--panel)); }
+.v6ejtop { margin: 4px 0 8px; padding-left: 20px; }
+/* phones */
+@media (max-width: 899px) {
+  .v51dk-d .v6rk[open] > :not(summary) { width: auto; }
+  .v6merow .small { display: block; }
+}
+/* 6e header: neutral viaduct and posts (trees no longer melt into the track), one awning colour, dark shirts
+   against the yellow and orange shopfronts */
+:root.v6 { --h-awn:#2d4f8a; --h-awn2:#2d4f8a; --h-awn3:#2d4f8a; --h-coat1:#1f4e9c; --h-coat2:#6b2f8f; --h-coat3:#0f6e64; --h-coat4:#3a3f4b; }
+@media (prefers-color-scheme: light) { :root.v6:not([data-theme="dark"]) { --h-via:#2b2f36; --h-via2:#4a505a; --h-post:#30343b; } }
+:root.v6[data-theme="light"] { --h-via:#2b2f36; --h-via2:#4a505a; --h-post:#30343b; }
+/* EJ and health lenses */
+.v6chk { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 4px 12px; margin: 8px 0; }
+.v6chk > .small { grid-column: 1 / -1; font-weight: 700; }
+.v6chk label { display: flex; gap: 6px; align-items: flex-start; font-size: 13.5px !important; line-height: 1.35; }
+.v6chk label em { font-style: normal; color: var(--muted); font-size: 11.5px; margin-left: auto; }
+#map .v6tpulse { animation: v6pulse2 0.9s ease-in-out 3; pointer-events: none; }
+@keyframes v6pulse2 { 0%, 100% { stroke-opacity: 0.15; } 50% { stroke-opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { #map .v6tpulse { animation: none; } }
+/* lead paragraphs on every page match About */
+:root.v6 .doc .lead { font-size: 16px; line-height: 1.6; max-width: 70ch; color: var(--ink); }
+/* Sources: the rule goes above "Data sources", not above the first heading */
+#tab-sources > h3.sp:first-child { border-top: 0; margin-top: 0; padding-top: 0; }
+#tab-sources > h2 { border-top: 2px solid var(--ink); margin-top: 36px; padding-top: 20px; }
+.v6zctl label { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; max-width: 100%; }
+.v6zctl select { max-width: 100%; min-width: 0; }
+#lens.card { min-width: 0; max-width: 100%; box-sizing: border-box; }
+#lens select { max-width: 100%; }
+#v6ejd { width: 100%; }
+.v51dk-d { min-width: 0; }
+.v51dk-d .v6rk table { width: 100% !important; max-width: 100%; table-layout: fixed; font-size: 12.5px; }
+.v51dk-d .v6rk td, .v51dk-d .v6rk th { overflow-wrap: anywhere; padding: 4px 6px !important; }
+@media (max-width: 899px) { .v51dk-d .v6rk td:last-child, .v51dk-d .v6rk th:last-child { display: none; } }
+/* 6f: map buttons react to a tap only; a fast double tap no longer zooms the page */
+button, .btn, #mapbox, #mapbox *, .zoom button, .v6czoom button, select, a { touch-action: manipulation; }
+#map, #v6city { touch-action: none; }
+
+/* ================= 6g: one scrolling page, the menu bar stays in view ================= */
+/* the map page is no longer locked to the window: the panel beside the map grows with its content */
+:root.v6 #tab-map .app { height: auto !important; min-height: 0 !important; align-items: start !important; }
+:root.v6 #side, :root.v6 .side { position: static !important; max-height: none !important; overflow: visible !important; scrollbar-gutter: auto !important; }
+:root.v6 #tab-map .v51mapcard { height: auto !important; display: block !important; }
+:root.v6 #tab-map .v51mapcard .mapbox { flex: none !important; height: min(74vh, 760px) !important; min-height: 380px !important; position: relative; }
+:root.v6 #tab-map .v51mapcard #map { position: absolute; inset: 0; width: 100%; height: 100% !important; }
+/* the header is sticky with a negative offset: the pixel art scrolls away, the menu bar stays at the top */
+:root.v6 [id^="tab-"] { scroll-margin-top: 96px; }
+/* phones: a smaller banner, a compact title card and a compact menu */
+@media (max-width: 899px) {
+  :root.v6 .top { padding: 74px 10px 12px !important; }
+  :root.v6 .top > .hero { height: 128px !important; }
+  :root.v6 .titlecard { padding: 10px 12px 10px !important; }
+  :root.v6 .titlecard h1 svg { max-height: 40px; width: auto; }
+  :root.v6 .titlecard .sub { font-size: 14px !important; line-height: 1.4; }
+  :root.v6 .top nav { margin-top: 10px !important; gap: 6px !important; }
+  :root.v6 .top nav > a, :root.v6 .top nav > details > summary { font-size: 13px !important; padding: 6px 9px !important; min-height: 0 !important; }
+  :root.v6 #tab-map .v51mapcard .mapbox { height: 62vh !important; min-height: 320px !important; }
+}
+@media (max-width: 899px) {
+  :root.v6 .top nav > details.more { width: auto !important; flex: 0 0 auto !important; }
+  :root.v6 .top nav > details.more > summary { width: auto !important; }
+  :root.v6 .top nav { justify-content: flex-start !important; }
+}
+/* desktop: a slightly shorter banner; once pinned, the bar gets a plain background instead of a slice of the art */
+@media (min-width: 900px) { :root.v6 .top { padding-top: 128px !important; padding-bottom: 22px !important; } }
+
+/* ================= 6h: the menu has its own grey bar under the hero ================= */
+:root.v6 .top:not(.v6bar) { margin-bottom: 10px !important; }
+@media (min-width: 900px) { :root.v6 .top:not(.v6bar) { padding-bottom: 26px !important; } }
+@media (max-width: 899px) { :root.v6 .top:not(.v6bar) { padding-bottom: 14px !important; } }
+:root.v6 .top.v6bar { position: sticky !important; top: 0; z-index: 60; padding: 8px 10px !important; margin: 0 0 10px !important; min-height: 0 !important;
+  border-radius: 12px !important; background: #d5dae1 !important; border: 1px solid #c2c9d2; isolation: auto; }
+:root.v6 .top.v6bar nav { margin: 0 !important; }
+:root.v6 .top.v6bar.v6stuck { border-radius: 0 0 12px 12px !important; box-shadow: 0 6px 16px rgb(0 0 0 / 0.16); }
+:root.v6[data-theme="dark"] .top.v6bar, :root.v6.dark .top.v6bar { background: #2b3038 !important; border-color: #3a414b; }
+@media (prefers-color-scheme: dark) { :root.v6:not([data-theme="light"]) .top.v6bar { background: #2b3038 !important; border-color: #3a414b; } }
