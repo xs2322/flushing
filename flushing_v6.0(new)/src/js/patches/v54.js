@@ -951,7 +951,7 @@ ${[["restroom", "A restroom is missing, closed or listed wrong"], ["block", "A b
 <fieldset class="v54step" data-s="3" hidden><legend>4 · Ready to send?</legend><pre class="v54prev" id="v54prev"></pre><div class="btnrow"><a class="btn pri" id="v54send" href="#">Send by email</a><button class="btn" type="button" id="v54copy">Copy the text</button></div><p class="small">Email opens your own mail app, addressed to the FLUSHING team. Prefer a form or paper? Use <a href="#list" data-tab="list">Report a restroom</a> on the Restroom directory.</p></fieldset>
 <div class="btnrow v54nav"><button class="btn" type="button" id="v54back" disabled>← Back</button><button class="btn pri" type="button" id="v54next">Next →</button></div>
 </div>
-<h2 class="sp">Contact us</h2><p>Questions, data, or a partnership: <a href="mailto:wagner.impactlab@nyu.edu">wagner.impactlab@nyu.edu</a> · NYU Wagner Public Service Impact Lab, <a href="mailto:wagner.impactlab@nyu.edu">wagner.impactlab@nyu.edu</a></p></div>`;
+<h2 class="sp">Contact us</h2><p>Questions, data, or a partnership: <a href="mailto:wagner.impactlab@nyu.edu">wagner.impactlab@nyu.edu</a></p></div>`;
     const after = $("tab-shortlists"); after.parentNode.insertBefore(sec, after.nextSibling);
     // stepper
     let s = 0;

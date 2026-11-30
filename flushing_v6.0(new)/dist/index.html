@@ -3129,6 +3129,13 @@ button, .btn, #mapbox, #mapbox *, .zoom button, .v6czoom button, select, a { tou
 :root.v6 .v6rkrow td, :root.v6 .v6rkrow th { padding: 4px 8px !important; text-align: left; }
 :root.v6 .v6rkrow td:nth-child(n+2):nth-child(-n+4), :root.v6 .v6rkrow th:nth-child(n+2):nth-child(-n+4) { white-space: nowrap; }
 @media (max-width: 899px) { :root.v6 .v6rkrow td:nth-child(5), :root.v6 .v6rkrow th:nth-child(5) { display: none; } }
+
+/* ================= 6j ================= */
+/* no scroll snapping: the page never pulls itself onto the hero or the map when you stop scrolling */
+html, html:has(#tab-map:not([hidden])) { scroll-snap-type: none !important; }
+:root.v6 .top, :root.v6 #tab-map .app { scroll-snap-align: none !important; }
+/* a clicked block or restroom ends at "Who to contact": the district summary and the reading note wait until it is closed */
+:root.v6.v6pick #side > .v51factcard, :root.v6.v6pick #side > .note { display: none !important; }
 </style>
 </head>
 <body>
@@ -3189,7 +3196,7 @@ button, .btn, #mapbox, #mapbox *, .zoom button, .v6czoom button, select, a { tou
   </details>
   <details class="step" id="step3" open><summary><span class="sn">3</span>Where should they go?</summary>
     <p class="base">The map places a restroom on the neediest allowed block, counts it as open, and repeats, so picks spread out. Each pick shows its site check and a suggested type of restroom.</p>
-    <div class="picks"><label for="npick">Sites</label><select id="npick"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>8</option></select><button class="btn pri flush" id="pick">FLUSH!</button><button class="btn" id="clear" hidden>Clear</button></div>
+    <div class="picks"><label for="npick">Sites</label><select id="npick"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select><button class="btn pri flush" id="pick">FLUSH!</button><button class="btn" id="clear" hidden>Clear</button></div>
     <p class="base">To pick for a whole borough or the city, use the three-step picker on <a href="#shortlists" data-tab="shortlists">Shortlists</a>.</p>
   </details>
 
@@ -5351,6 +5358,8 @@ function memoSites() {
     const go = () => {
       showDist(tr.dataset.mid);
       load(tr.dataset.mid);
+      // 6j: the menu offers 1-10; a borough or city pick can ask for more, so add that number when it is missing
+      if (![...$("npick").options].some((o) => o.value === tr.dataset.mn)) $("npick").add(new Option(tr.dataset.mn));
       $("npick").value = tr.dataset.mn;
       pick();
       $("mapbox").scrollIntoView({ block: "center" });
@@ -11962,7 +11971,7 @@ ${[["restroom", "A restroom is missing, closed or listed wrong"], ["block", "A b
 <fieldset class="v54step" data-s="3" hidden><legend>4 · Ready to send?</legend><pre class="v54prev" id="v54prev"></pre><div class="btnrow"><a class="btn pri" id="v54send" href="#">Send by email</a><button class="btn" type="button" id="v54copy">Copy the text</button></div><p class="small">Email opens your own mail app, addressed to the FLUSHING team. Prefer a form or paper? Use <a href="#list" data-tab="list">Report a restroom</a> on the Restroom directory.</p></fieldset>
 <div class="btnrow v54nav"><button class="btn" type="button" id="v54back" disabled>← Back</button><button class="btn pri" type="button" id="v54next">Next →</button></div>
 </div>
-<h2 class="sp">Contact us</h2><p>Questions, data, or a partnership: <a href="mailto:wagner.impactlab@nyu.edu">wagner.impactlab@nyu.edu</a> · NYU Wagner Public Service Impact Lab, <a href="mailto:wagner.impactlab@nyu.edu">wagner.impactlab@nyu.edu</a></p></div>`;
+<h2 class="sp">Contact us</h2><p>Questions, data, or a partnership: <a href="mailto:wagner.impactlab@nyu.edu">wagner.impactlab@nyu.edu</a></p></div>`;
     const after = $("tab-shortlists"); after.parentNode.insertBefore(sec, after.nextSibling);
     // stepper
     let s = 0;
@@ -12938,7 +12947,7 @@ ${[["restroom", "A restroom is missing, closed or listed wrong"], ["block", "A b
     _render.apply(this, arguments);
     clean();
     root.classList.toggle("v6lens", typeof ls === "object" && ls.id !== "siting");
-    try { const d = $("detail"); if (d) d.classList.toggle("v6empty", st.sel == null && st.selR == null); } catch (e) {}
+    try { const d = $("detail"), none = st.sel == null && st.selR == null; if (d) d.classList.toggle("v6empty", none); root.classList.toggle("v6pick", !none); } catch (e) {}
     try { legendFix6(); ratioFix(); nearDecorate(); closedEmpty(); oneDecor(); } catch (e) { console.error(e); }
     if (CITY.on) { if (CITY.sig !== sig()) enterCity(); else try { cityUI(); } catch (e) {} }
   };

@@ -324,6 +324,8 @@ function memoSites() {
     const go = () => {
       showDist(tr.dataset.mid);
       load(tr.dataset.mid);
+      // 6j: the menu offers 1-10; a borough or city pick can ask for more, so add that number when it is missing
+      if (![...$("npick").options].some((o) => o.value === tr.dataset.mn)) $("npick").add(new Option(tr.dataset.mn));
       $("npick").value = tr.dataset.mn;
       pick();
       $("mapbox").scrollIntoView({ block: "center" });

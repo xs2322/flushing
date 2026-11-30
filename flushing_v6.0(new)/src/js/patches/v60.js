@@ -729,7 +729,7 @@
     _render.apply(this, arguments);
     clean();
     root.classList.toggle("v6lens", typeof ls === "object" && ls.id !== "siting");
-    try { const d = $("detail"); if (d) d.classList.toggle("v6empty", st.sel == null && st.selR == null); } catch (e) {}
+    try { const d = $("detail"), none = st.sel == null && st.selR == null; if (d) d.classList.toggle("v6empty", none); root.classList.toggle("v6pick", !none); } catch (e) {}
     try { legendFix6(); ratioFix(); nearDecorate(); closedEmpty(); oneDecor(); } catch (e) { console.error(e); }
     if (CITY.on) { if (CITY.sig !== sig()) enterCity(); else try { cityUI(); } catch (e) {} }
   };

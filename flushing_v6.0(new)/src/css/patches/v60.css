@@ -236,3 +236,10 @@ button, .btn, #mapbox, #mapbox *, .zoom button, .v6czoom button, select, a { tou
 :root.v6 .v6rkrow td, :root.v6 .v6rkrow th { padding: 4px 8px !important; text-align: left; }
 :root.v6 .v6rkrow td:nth-child(n+2):nth-child(-n+4), :root.v6 .v6rkrow th:nth-child(n+2):nth-child(-n+4) { white-space: nowrap; }
 @media (max-width: 899px) { :root.v6 .v6rkrow td:nth-child(5), :root.v6 .v6rkrow th:nth-child(5) { display: none; } }
+
+/* ================= 6j ================= */
+/* no scroll snapping: the page never pulls itself onto the hero or the map when you stop scrolling */
+html, html:has(#tab-map:not([hidden])) { scroll-snap-type: none !important; }
+:root.v6 .top, :root.v6 #tab-map .app { scroll-snap-align: none !important; }
+/* a clicked block or restroom ends at "Who to contact": the district summary and the reading note wait until it is closed */
+:root.v6.v6pick #side > .v51factcard, :root.v6.v6pick #side > .note { display: none !important; }
