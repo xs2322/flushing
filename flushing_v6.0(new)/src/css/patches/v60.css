@@ -243,3 +243,16 @@ html, html:has(#tab-map:not([hidden])) { scroll-snap-type: none !important; }
 :root.v6 .top, :root.v6 #tab-map .app { scroll-snap-align: none !important; }
 /* a clicked block or restroom ends at "Who to contact": the district summary and the reading note wait until it is closed */
 :root.v6.v6pick #side > .v51factcard, :root.v6.v6pick #side > .note { display: none !important; }
+
+/* ================= 6k ================= */
+/* the district card (out of reach, main reason, best next spot, top 10) waits until FLUSH! is pressed in this district */
+:root.v6:not(.v6flushed) #side > .v51factcard { display: none !important; }
+:root.v6.v6pick #side > .v6cta { display: none !important; }
+:root.v6 .v6cta h3 { margin: 0 0 6px; }
+:root.v6 .v6cta p { margin: 0 0 10px; }
+:root.v6 .v6cta #v6flushgo { width: 100%; }
+/* the page itself can still be pinch-zoomed outside the map; inside it the map zooms */
+:root.v6 .v6after { display: inline-block; margin-top: 4px; font-size: 0.92em; color: var(--muted, #555); }
+/* ================= 6l ================= */
+/* no numbered top-10 preview on the map before FLUSH!; FLUSH! draws the sites itself */
+:root.v6 #map .v55top { display: none !important; }

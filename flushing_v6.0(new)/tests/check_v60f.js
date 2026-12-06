@@ -116,13 +116,15 @@ const path = require('path'), MOCK = require('./mock_ej_testdata.json');
       setLens('flood'); render();
       t.facts = getComputedStyle(document.querySelector('#side .o-facts')).display === 'none';
       setLens('siting'); render();
-      t.factsBack = getComputedStyle(document.querySelector('#side .o-facts')).display !== 'none';
+      t.factsWait = getComputedStyle(document.querySelector('#side .o-facts')).display === 'none'; // 6k: waits for FLUSH!
+      document.getElementById('v6flushgo').click();
+      t.factsBack = getComputedStyle(document.querySelector('#side .o-facts')).display !== 'none' && st.picks.length === 10;
       return t; });
     chk(q6.rk && q6.top, 'tile-rating link in the district row, empty card gone');
     chk(q6.stat, 'lens bar does not stick over the map');
     chk(q6.range, 'settings kept in range');
     chk(q6.csp && q6.mail, 'security policy; no personal email');
-    chk(q6.facts && q6.factsBack, 'district summary only with Sites');
+    chk(q6.facts && q6.factsWait && q6.factsBack, 'district summary only with Sites, and only after FLUSH! (6k)');
     // pages
     for (const [hsh, sel, nm] of [['list', '.v6hr', 'Directory divider'], ['numbers', '#v6cmp', 'City comparison statements'], ['about', '#tab-about .v6let', 'Why FLUSHING list']]) { await pg.evaluate((x) => { location.hash = x; }, hsh); await pg.waitForTimeout(2200); chk(await pg.$(sel), nm); }
     chk(/^Project F\.L\.U\.S\.H\.I\.N\.G$/i.test((await pg.innerText('#tab-about h2')).trim()), 'About: Project F.L.U.S.H.I.N.G');

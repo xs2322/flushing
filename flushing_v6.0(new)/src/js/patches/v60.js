@@ -608,7 +608,7 @@
     if (ls.id !== "food") return _v5cOverlay.apply(this, arguments);
     const F = V5C.fd[D.id]; if (!F || !F.rows) return;
     F.rows.forEach((f, i) => {
-      const K2 = KIND[f.kind || "rest"], R = (K2[2] === "s" ? 3.8 : 3.2) * k;
+      const K2 = KIND[f.kind || "rest"], R = (K2[2] === "s" ? 3.8 : 3.2) * k * (COARSE() ? 0.72 : 1);
       const m = K2[2] === "s" ? el("rect", { x: f.x - R, y: -f.y - R, width: 2 * R, height: 2 * R, fill: K2[1], stroke: "#fff", "stroke-width": 0.9 * k }) : el("circle", { cx: f.x, cy: -f.y, r: R, fill: K2[1], stroke: "#fff", "stroke-width": 0.8 * k });
       m.setAttribute("pointer-events", "visiblePainted"); m.dataset.v6fd = i; gX.appendChild(m);
     });
@@ -626,7 +626,97 @@
   };
   svg.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") showF(e); });
   svg.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse") showF(e); });
-  svg.addEventListener("pointerleave", () => (ftip.hidden = true));
+  svg.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") ftip.hidden = true; }); // on a phone, lifting the finger is a "leave": keep the name up until the next tap
+
+  /* ---------- 6k. phones: pinch zoom on the main map, and a tap goes to what the finger meant ---------- */
+  function COARSE() { try { return matchMedia("(pointer: coarse)").matches; } catch (e) { return false; } }
+  {
+    const tp = new Map(); let pz = null, lastType = "mouse", tapOwn = false, zoomed = false;
+    svg.addEventListener("pointerdown", (e) => {
+      lastType = e.pointerType || "mouse";
+      if (e.pointerType === "mouse") return;
+      tp.set(e.pointerId, [e.clientX, e.clientY]);
+      if (tp.size === 2) {
+        const [a, c] = [...tp.values()], m = [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2], q = mapPoint({ clientX: m[0], clientY: m[1] });
+        pz = { d: Math.max(10, Math.hypot(a[0] - c[0], a[1] - c[1])), vb: vb.slice(), m, P: [q[0], -q[1]] };
+        drag = null; moved = true; ftip.hidden = true;
+      }
+    });
+    // a finger always wobbles a little: under 10 px it is still a tap, not a pan
+    window.addEventListener("pointermove", (e) => {
+      if (e.pointerType === "mouse") return;
+      if (tp.has(e.pointerId)) tp.set(e.pointerId, [e.clientX, e.clientY]);
+      if (pz && tp.size >= 2) {
+        e.stopImmediatePropagation();
+        const [a, c] = [...tp.values()], d = Math.max(10, Math.hypot(a[0] - c[0], a[1] - c[1])), m = [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2];
+        const w = Math.min(VB0[2] * 1.4, Math.max(VB0[2] / 12, pz.vb[2] * (pz.d / d))), f = w / pz.vb[2];
+        vb = [pz.P[0] - (pz.P[0] - pz.vb[0]) * f, pz.P[1] - (pz.P[1] - pz.vb[1]) * f, w, (w * VB0[3]) / VB0[2]];
+        setVB();
+        const sc = scale(); vb[0] -= (m[0] - pz.m[0]) * sc; vb[1] -= (m[1] - pz.m[1]) * sc; setVB();
+        zoomed = true; return;
+      }
+      if (drag && !moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 10) e.stopImmediatePropagation();
+    }, true);
+    const up = (e) => {
+      if (!tp.has(e.pointerId)) return;
+      tp.delete(e.pointerId);
+      if (tp.size < 2 && pz) { pz = null; drag = null; moved = true; setTimeout(() => (moved = false), 350); if (zoomed) { zoomed = false; markers(); labels(); } }
+    };
+    window.addEventListener("pointerup", up, true); window.addEventListener("pointercancel", up, true);
+    // a tap: the nearest marker within 18 px wins (restroom, park feature or informal restroom); otherwise the block under the finger, even under a dot
+    svg.addEventListener("click", (e) => {
+      if (tapOwn || lastType === "mouse" || moved || st.adding || root.classList.contains("v52pinning") || CITY.on) return;
+      const x = e.clientX, y = e.clientY;
+      let best = null, bd = 18;
+      svg.querySelectorAll("[data-r], [data-f], [data-v6fd]").forEach((m) => {
+        const r = m.getBoundingClientRect(); if (!r.width && !r.height) return;
+        if (getComputedStyle(m).display === "none" || m.getAttribute("pointer-events") === "none") return;
+        const d = Math.hypot(r.left + r.width / 2 - x, r.top + r.height / 2 - y) - (m.dataset.r ? 2 : 0);
+        if (d < bd) { bd = d; best = m; }
+      });
+      let to = best;
+      if (!to) to = document.elementsFromPoint(x, y).find((n) => n.dataset && n.dataset.i != null && svg.contains(n)) || null;
+      if (!to || to === e.target) return;
+      e.stopImmediatePropagation(); e.preventDefault();
+      if (to.dataset.v6fd != null) { showF({ target: to, clientX: x, clientY: y }); return; }
+      ftip.hidden = true;
+      tapOwn = true;
+      try { to.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, clientX: x, clientY: y, view: window })); } finally { tapOwn = false; }
+    }, true);
+  }
+
+  /* ---------- 6k. the district card waits for FLUSH! ---------- */
+  const cta = document.createElement("div");
+  cta.className = "card v6cta"; cta.id = "v6cta";
+  cta.innerHTML = `<h3>Where should the next restrooms go?</h3><p class="small">Press FLUSH! to place the 10 best next sites in this district on the map, with who is out of reach and why.</p><button class="btn pri flush" type="button" id="v6flushgo">FLUSH!</button>`;
+  const ctaPlace = () => { const fc = document.querySelector("#side > .v51factcard"); if (fc && cta.nextElementSibling !== fc) fc.before(cta); };
+  ctaPlace();
+  cta.addEventListener("click", (e) => {
+    if (e.target.id !== "v6flushgo" || !D) return;
+    const b10 = $("v52flush10");
+    if (b10) b10.click(); else pick();
+  });
+  function flushGate() {
+    // the card shows only while this district's FLUSH! sites are on the map; switching district clears them, so a revisit asks again
+    ctaPlace();
+    const on = !!(D && st.picks && st.picks.length);
+    root.classList.toggle("v6flushed", on);
+    cta.hidden = on || CITY.on || !D;
+  }
+
+  // the card describes the district as it is today; the FLUSH! sites are shown as their effect, not mixed into "Out of reach"
+  {
+    const _ds = window.districtSummary;
+    window.districtSummary = function (p) {
+      if (!D || !st.picks || !st.picks.length) return _ds.apply(this, arguments);
+      const keep = RES; let farNow = 0;
+      D.blocks.forEach((b, i) => { if (keep[i] && keep[i].cls === 2) farNow += b.pop; });
+      let h;
+      try { RES = scoreAll(D, st, []); h = _ds.apply(this, arguments); } finally { RES = keep; }
+      const n = st.picks.length, T = (p && p.T) || P().T;
+      return h.replace(/(from an open restroom\.)(<\/dd>)/, `$1<br><span class="v6after">With the ${n} FLUSH! site${n === 1 ? "" : "s"}: <b>${farNow.toLocaleString()}</b>.</span>$2`);
+    };
+  }
 
   /* ---------- 8. a plain guide (replaces Pip) ---------- */
   const G = document.createElement("div");
@@ -730,6 +820,7 @@
     clean();
     root.classList.toggle("v6lens", typeof ls === "object" && ls.id !== "siting");
     try { const d = $("detail"), none = st.sel == null && st.selR == null; if (d) d.classList.toggle("v6empty", none); root.classList.toggle("v6pick", !none); } catch (e) {}
+    try { flushGate(); } catch (e) {}
     try { legendFix6(); ratioFix(); nearDecorate(); closedEmpty(); oneDecor(); } catch (e) { console.error(e); }
     if (CITY.on) { if (CITY.sig !== sig()) enterCity(); else try { cityUI(); } catch (e) {} }
   };
