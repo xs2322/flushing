@@ -3296,6 +3296,18 @@ html, html:has(#tab-map:not([hidden])) { scroll-snap-type: none !important; }
   --g1: #b8dc98; --g2: #70b850; --g3: #f8d050; --g4: #cc5a18; --g5: #a01818;
   --gi0: #fff; --gi1: #111418; --gi2: #111418; --gi3: #111418; --gi4: #fff; --gi5: #fff;
   --yes: #70b850; --mid: #f8d050; --no: #a01818; } }
+
+/* ================= 6r ================= */
+/* city legend: each tier (or walk band) is a toggle; a hidden one's blocks disappear (outlines and restrooms stay) */
+:root.v6 #legend .v6tg { display: inline-flex; align-items: center; gap: 6px; font: inherit; color: inherit; background: none; border: 1px solid transparent; border-radius: 8px; padding: 3px 7px; cursor: pointer; white-space: nowrap; }
+:root.v6 #legend .v6tg:hover { border-color: var(--line); }
+:root.v6 #legend .v6tg[aria-pressed="false"] { opacity: 0.45; text-decoration: line-through; }
+:root.v6 #legend .v6tg[aria-pressed="false"] i { background: none !important; outline: 1.5px dashed currentColor; outline-offset: -2px; }
+:root.v6 #v6city.v6off-g0 path[data-g="0"], :root.v6 #v6city.v6off-g1 path[data-g="1"], :root.v6 #v6city.v6off-g2 path[data-g="2"],
+:root.v6 #v6city.v6off-g3 path[data-g="3"], :root.v6 #v6city.v6off-g4 path[data-g="4"], :root.v6 #v6city.v6off-g5 path[data-g="5"],
+:root.v6 #v6city.v6off-c0 path[data-c="0"], :root.v6 #v6city.v6off-c1 path[data-c="1"], :root.v6 #v6city.v6off-c2 path[data-c="2"] { fill: transparent !important; }
+@media (max-width: 899px) { :root.v6 #legend .v6tg { min-height: 44px; padding: 0 9px; } }
+:root.v6 #legend .v6tgfix { display: inline-flex; align-items: center; gap: 6px; padding: 3px 7px; white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -12483,7 +12495,7 @@ ${[["restroom", "A restroom is missing, closed or listed wrong"], ["block", "A b
   csvg.setAttribute("aria-label", "All 59 community districts, every census block shaded by need tier");
   mb.prepend(csvg);
   mb.insertAdjacentHTML("beforeend", `<div class="v6czoom" id="v6czoom"><button type="button" data-cz="in" aria-label="Zoom in">+</button><button type="button" data-cz="out" aria-label="Zoom out">−</button><button type="button" data-cz="fit" aria-label="Whole city" title="Whole city">⤢</button></div><div class="v6ctip" id="v6ctip" hidden></div><div class="v6busy" id="v6busy" hidden>Drawing the city…</div>`);
-  const CITY = { on: false, sig: "", ds: [], mode: "need", vb: null, vb0: null, html: {} };
+  const CITY = { on: false, sig: "", ds: [], mode: "need", vb: null, vb0: null, html: {}, off: new Set() };
   const _fill = window.fillDistricts;
   const addCityOpt = () => { if (!dsel.querySelector('option[value="city"]')) dsel.insertAdjacentHTML("afterbegin", `<option value="city">Entire city · all 59 districts</option>`); if (CITY.on) dsel.value = "city"; };
   window.fillDistricts = function () { _fill.apply(this, arguments); addCityOpt(); };
@@ -12527,8 +12539,8 @@ ${[["restroom", "A restroom is missing, closed or listed wrong"], ["block", "A b
   function cityHtml(mode) {
     if (CITY.html[mode]) return CITY.html[mode];
     return (CITY.html[mode] = CITY.ds.map((d) => {
-      const inner = mode === "access" ? d.byC.map((r, c) => (r.length ? `<path d="${pth(r)}" fill="${["var(--yes)", "var(--mid)", "var(--no)"][c]}"/>` : "")).join("")
-        : d.byG.map((r, g) => (r.length ? `<path d="${pth(r)}" fill="var(--g${g})"/>` : "")).join("");
+      const inner = mode === "access" ? d.byC.map((r, c) => (r.length ? `<path data-c="${c}" d="${pth(r)}" fill="${["var(--yes)", "var(--mid)", "var(--no)"][c]}"/>` : "")).join("")
+        : d.byG.map((r, g) => (r.length ? `<path data-g="${g}" d="${pth(r)}" fill="var(--g${g})"/>` : "")).join("");
       return `<g class="v6cd" data-cd="${d.id}" transform="${tf(d)}">${inner}<path class="v6out" d="${pth(d.K.cd)}"/></g>`;
     }).join(""));
   }
@@ -12578,15 +12590,25 @@ ${[["restroom", "A restroom is missing, closed or listed wrong"], ["block", "A b
     ];
     $("dsum").innerHTML = `<div class="v6city5"><h3>Entire city: five findings</h3><ol>${F.map(([n, s]) => `<li><b>${n}</b> ${s}</li>`).join("")}</ol><h3>Most residents out of reach</h3><ol class="v6rank">${ranked.slice(0, 10).map((d) => `<li><a href="#" data-v6cd="${d.id}">${esc(d.name.split(" · ")[0])}</a> <span>${esc(d.name.split(" · ")[1] || "")}</span> <b>${nf(d.far)}</b></li>`).join("")}</ol></div>`;
     $("detail").innerHTML = `<h3>Entire city</h3><p class="small" style="margin:0">Every block in the five boroughs, shaded by need tier. Hover a district for its numbers; click it, or pick it from the list, to open it. Lenses work once a district is open.</p>`;
-    const sw = (c, t) => `<span><i style="background:${c}"></i>${t}</span>`;
-    $("legend").innerHTML = (CITY.mode === "access" ? `<b>Walk to an open restroom</b>${sw("var(--yes)", `up to ${T / 2} min`)}${sw("var(--mid)", `${T / 2}–${T} min`)}${sw("var(--no)", `more than ${T} min`)}` : `<b>Need tier</b>${sw("var(--g0)", "Served")}${sw("var(--g1)", "1 lowest")}${sw("var(--g2)", "2")}${sw("var(--g3)", "3")}${sw("var(--g4)", "4")}${sw("var(--g5)", "5 highest")}`) + `<span><span class="dot v6wc"></span>Open restroom (zoom in)</span>` +
+    // 6r: each swatch is a toggle: tap it to hide or show those blocks
+    const sw = (c, t, k) => `<button type="button" class="v6tg" data-k="${k}" aria-pressed="${CITY.off.has(k) ? "false" : "true"}" title="Show or hide these blocks"><i style="background:${c}"></i>${t}</button>`;
+    $("legend").innerHTML = (CITY.mode === "access" ? `<b>Walk to an open restroom</b>${sw("var(--yes)", `up to ${T / 2} min`, "c0")}${sw("var(--mid)", `${T / 2}–${T} min`, "c1")}${sw("var(--no)", `more than ${T} min`, "c2")}` : `<b>Need tier</b><span class="v6tgfix" title="Served blocks have no fill"><i style="background:var(--g0)"></i>Served</span>${sw("var(--g1)", "1 lowest", "g1")}${sw("var(--g2)", "2", "g2")}${sw("var(--g3)", "3", "g3")}${sw("var(--g4)", "4", "g4")}${sw("var(--g5)", "5 highest", "g5")}`) + `<span><span class="dot v6wc"></span>Open restroom (zoom in)</span>` +
       `<label class="v51tiers v6ctiers"><input type="checkbox" id="v6ctiers" ${lsG("v6-ctiers") === "0" ? "" : "checked"}> Show tiers</label>`;
     cityTiers();
     const lb = $("lensbar");
     if (lb && !lb.querySelector(".v6lensnote")) lb.insertAdjacentHTML("afterbegin", `<p class="v6lensnote">Lenses open once you pick a community district.</p>`);
   }
   // 6q: the city view has the same tick box as the district lenses: blocks coloured by tier, or plain (outlines and restrooms only)
-  function cityTiers() { const c = $("v6ctiers"), on = !c || c.checked; const cs = $("v6city"); if (cs) cs.classList.toggle("v6notiers", !on); }
+  function cityTiers() {
+    const c = $("v6ctiers"), on = !c || c.checked; const cs = $("v6city"); if (!cs) return;
+    cs.classList.toggle("v6notiers", !on);
+    ["g0", "g1", "g2", "g3", "g4", "g5", "c0", "c1", "c2"].forEach((k) => cs.classList.toggle("v6off-" + k, CITY.off.has(k)));
+  }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest && e.target.closest("#legend .v6tg"); if (!b || !CITY.on) return;
+    const k = b.dataset.k; CITY.off.has(k) ? CITY.off.delete(k) : CITY.off.add(k);
+    b.setAttribute("aria-pressed", CITY.off.has(k) ? "false" : "true"); cityTiers();
+  });
   document.addEventListener("change", (e) => { if (e.target && e.target.id === "v6ctiers") { lsS("v6-ctiers", e.target.checked ? "1" : "0"); cityTiers(); } });
   function enterCity() {
     CITY.on = true;
@@ -13295,7 +13317,7 @@ ${[["restroom", "A restroom is missing, closed or listed wrong"], ["block", "A b
       L.forEach((d) => { const B = d.K._B; x0 = Math.min(x0, B[0] * d.s + d.dx); x1 = Math.max(x1, B[2] * d.s + d.dx); y0 = Math.min(y0, B[1] + d.dy); y1 = Math.max(y1, B[3] + d.dy); });
       const m = 300, vbx = [x0 - m, -(y1 + m), x1 - x0 + 2 * m, y1 - y0 + 2 * m].map(Math.round), fs = Math.round(Math.max(vbx[2], vbx[3]) / 30);
       sv.setAttribute("viewBox", vbx.join(" "));
-      sv.innerHTML = `<rect x="${vbx[0]}" y="${vbx[1]}" width="${vbx[2]}" height="${vbx[3]}" fill="var(--panel)"/>` + L.map((d) => { const on = memo.has(d.id); return `<g transform="${tf(d)}" data-v6cd="${d.id}" style="cursor:pointer">${on ? d.byG.map((r, g) => (r.length ? `<path d="${pth(r)}" fill="var(--g${g})"/>` : "")).join("") : ""}<path d="${pth(d.K.cd)}" fill="none" stroke="var(--ink)" stroke-width="${on ? 1.4 : 0.7}" vector-effect="non-scaling-stroke" stroke-dasharray="${on ? "5 4" : ""}" opacity="${on ? 0.8 : 0.45}"/></g>`; }).join("")
+      sv.innerHTML = `<rect x="${vbx[0]}" y="${vbx[1]}" width="${vbx[2]}" height="${vbx[3]}" fill="var(--panel)"/>` + L.map((d) => { const on = memo.has(d.id); return `<g transform="${tf(d)}" data-v6cd="${d.id}" style="cursor:pointer">${on ? d.byG.map((r, g) => (r.length ? `<path data-g="${g}" d="${pth(r)}" fill="var(--g${g})"/>` : "")).join("") : ""}<path d="${pth(d.K.cd)}" fill="none" stroke="var(--ink)" stroke-width="${on ? 1.4 : 0.7}" vector-effect="non-scaling-stroke" stroke-dasharray="${on ? "5 4" : ""}" opacity="${on ? 0.8 : 0.45}"/></g>`; }).join("")
         + L.filter((d) => memo.has(d.id)).map((d) => `<text x="${d.cx | 0}" y="${-d.cy | 0}" font-size="${fs}" text-anchor="middle" dominant-baseline="central" font-weight="700" fill="var(--ink)" stroke="var(--panel)" stroke-width="${(fs / 6) | 0}" paint-order="stroke" pointer-events="none">*${+d.id.slice(1)}</text>`).join("");
       sv.dataset.v6 = CITY.sig;
     });
