@@ -1,10 +1,19 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="v6boot">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; font-src data:; connect-src https://data.cityofnewyork.us https://data.ny.gov https://health.data.ny.gov https://geosearch.planninglabs.nyc https://tigerweb.geo.census.gov https://services.arcgis.com https://data.cdc.gov https://arcgis.netl.doe.gov; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
+<style>
+/* 6t: until the scripts have laid the page out, show only a quiet "Loading the map…" (no flash of the older layout).
+   If a script ever fails, the page shows itself anyway after 12 s. */
+html.v6boot { background: #f3f4f6; }
+@media (prefers-color-scheme: dark) { html.v6boot { background: #111418; } }
+html.v6boot body { visibility: hidden; animation: v6reveal 0s linear 12s forwards; }
+@keyframes v6reveal { to { visibility: visible; } }
+html.v6boot::after { content: "Loading the map\2026"; position: fixed; inset: 0; display: grid; place-items: center; font: 600 15px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #6b7280; }
+</style>
 <title>NYC Bathroom Demand Sandbox v6.0 · FLUSHING</title>
 <meta name="description" content="NYC Bathroom Demand Sandbox: a free, open map that scores every New York City census block on where a new public restroom would help most, and picks sites. Built by the NYU Wagner Public Service Impact Lab.">
 <meta property="og:title" content="NYC Bathroom Demand Sandbox">
@@ -3308,6 +3317,7 @@ html, html:has(#tab-map:not([hidden])) { scroll-snap-type: none !important; }
 :root.v6 #v6city.v6off-c0 path[data-c="0"], :root.v6 #v6city.v6off-c1 path[data-c="1"], :root.v6 #v6city.v6off-c2 path[data-c="2"] { fill: transparent !important; }
 @media (max-width: 899px) { :root.v6 #legend .v6tg { min-height: 44px; padding: 0 9px; } }
 :root.v6 #legend .v6tgfix { display: inline-flex; align-items: center; gap: 6px; padding: 3px 7px; white-space: nowrap; }
+:root.v6 .ltab td.v6near { white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 600; }
 </style>
 </head>
 <body>
@@ -8599,7 +8609,10 @@ function listRows() {
       seen.set(key, { inside, id, k: r._k, ll, name: r.n, dist: rrHomeName(K, r, inside), src: r.src || {}, fee: rrFee(r.nt), type: (OPS.find((o) => o[0] === r.t) || [0, r.t])[1], op: r.op || "", status: r.li != null ? r.st || "Not listed" : r.t === "Throne" ? "Operational" : statusTxt(r), out: ["out", "planned"].includes(condOf(K, r, st)) ? 1 : 0, hours: r.t === "Throne" && r.li == null ? "7 am–10 pm daily" : hi.txt + rrSrcTxt(r, "h"), readable: (r.t === "Throne" && r.li == null) || hi.ok, acc: (r.ac5 ? AC5NAME[r.ac5] : r.li != null ? (r.ac === 2 ? "Fully Accessible" : r.ac === 1 ? "Partially Accessible" : r.ac === 0 ? "Not Accessible" : "Not listed") : r.ac === 2 ? "Yes" : r.ac === 1 ? "Partly" : r.ac === 0 ? "No" : "Not listed") + rrSrcTxt(r, "ac"), acn: r.ac, cs: r.cs === 2 ? "Yes" : r.cs === 1 ? "Some rooms" : r.cs === 0 ? "No" : "–", ag: r.ag ? "Yes" : r.ag === 0 ? "No" : "–", late: r.ev ? "Yes" : "No", season: r.li != null ? r.op4 || "Not listed" : r.se ? "Seasonal" : "–", mf: r.mf === 1 ? "Yes" : r.mf === 0 ? "No" : r.li != null ? "Not listed" : "–", li: r.li, cdh: r.cd ? r.cd[0] : "", maint: /concession/i.test(r.op || "") ? "Concessionaire (" + (r.op || "") + ")" : r.op || "", counted: isCounted(K, r) ? "Yes" : "No" });
     });
   });
-  return [...seen.values()];
+  const rows = [...seen.values()];
+  // 6s: distance from the visitor, as the crow flies, once they have shared their location ("Closest restroom to me")
+  if (LST.me) rows.forEach((r) => { r.near = r.ll ? Math.round(Math.hypot((r.ll[0] - LST.me[0]) * 111320 * Math.cos((LST.me[1] * Math.PI) / 180), (r.ll[1] - LST.me[1]) * 110574)) : Infinity; });
+  return rows;
 }
 function listRender() {
   if (!D) return;
@@ -8611,16 +8624,17 @@ function listRender() {
   rows.sort((a, b) => (a[k] > b[k] ? 1 : a[k] < b[k] ? -1 : 0) * LST.dir);
   const types = [...new Set(LSTROWS.map((r) => r.type))].sort();
   const C = [["name", "Restroom"], ["dist", "District"], ["type", "Type"], ["op", "Operator"], ["status", "Status"], ["season", "Open (season)"], ["hours", "Hours"], ["acc", "Accessibility"], ["cs", "Changing station"], ["ag", "All-gender"], ["mf", "Menstrual friendly"], ["late", "Open to 8 pm"], ["counted", "Counts on the map"]];
+  if (LST.me) C.unshift(["near", "Distance"]);
   $("listCtl").innerHTML = `<div class="lctl"><div class="seg" role="group" aria-label="Scope"><button id="lsD" aria-pressed="${LST.scope === "district"}">${esc(D.name.split(" · ")[0])} and nearby</button><button id="lsA" aria-pressed="${LST.scope === "all"}">All districts</button></div>
   <input id="lsQ" type="search" placeholder="Search a name, operator or district" value="${esc(LST.q)}" style="min-width:240px">
   <select id="lsT"><option value="">All types</option>${types.map((t) => `<option ${t === LST.type ? "selected" : ""}>${esc(t)}</option>`).join("")}</select>
   <select id="lsC"><option value="">Counted or not</option><option value="Yes" ${LST.cnt === "Yes" ? "selected" : ""}>Counts on the map</option><option value="No" ${LST.cnt === "No" ? "selected" : ""}>Does not count</option></select>
   <select id="lsS"><option value="">Any status</option><option value="out" ${LST.stat === "out" ? "selected" : ""}>Closed, out of service or planned</option><option value="in" ${LST.stat === "in" ? "selected" : ""}>In service</option></select>
   <select id="lsX"><option value="">Any accessibility</option><option value="full" ${LST.ax === "full" ? "selected" : ""}>Accessible: fully only</option><option value="pl" ${LST.ax === "pl" ? "selected" : ""}>Accessible: fully, partially or limited</option></select>
-  <span class="sortctl"><label for="lsSo">Sort by</label><select id="lsSo">${C.map(([c, t]) => `<option value="${c}" ${LST.sort === c ? "selected" : ""}>${t}</option>`).join("")}</select><button class="btn" id="lsDir" aria-label="Sort direction">${LST.dir > 0 ? "A → Z" : "Z → A"}</button></span>
+  <span class="sortctl"><label for="lsSo">Sort by</label><select id="lsSo">${C.map(([c, t]) => `<option value="${c}" ${LST.sort === c ? "selected" : ""}>${t}</option>`).join("")}</select><button class="btn" id="lsDir" aria-label="Sort direction">${LST.sort === "near" ? (LST.dir > 0 ? "Nearest first" : "Farthest first") : LST.dir > 0 ? "A → Z" : "Z → A"}</button></span>
   <button class="btn" id="lsCsv">Save list (CSV)</button></div>
   <p class="small">${rows.length.toLocaleString()} restrooms shown. ${LST.scope === "all" ? `In all: ${LSTROWS.filter((r) => RLIST === "nov" ? r.li != null : !/Throne|Subway/.test(r.type)).length.toLocaleString()} from the city's Public Restrooms list${RLIST === "nov" ? " (Throne units included)" : ""}, ${LSTROWS.filter((r) => /Subway/.test(r.type)).length} MTA subway station restrooms (${LSTROWS.filter((r) => /Subway/.test(r.type) && !r.out).length} open to the public)${RLIST === "oct" ? ` and ${LSTROWS.filter((r) => /Throne/.test(r.type)).length} Throne units` : ""}; ` : ""}${LSTROWS.filter((r) => r.out).length} closed, out of service or planned. ${LSTROWS.filter((r) => r.hours === "Not listed").length} have no hours listed; ${LSTROWS.filter((r) => !r.readable && r.hours !== "Not listed").length} list hours the tool cannot read (such as "dusk"), shown as written. ${rlistSummary()}Click a name to see it on the map.</p>`;
-  box.innerHTML = `<div class="tw"><table class="mlist ltab"><thead><tr>${C.map(([c, t]) => `<th><button class="sortb" data-sort="${c}">${t}<span class="so${LST.sort === c ? " on" : ""}">${LST.sort === c ? (LST.dir > 0 ? "A→Z" : "Z→A") : "⇅"}</span></button></th>`).join("")}</tr></thead><tbody>${rows.slice(0, 1500).map((r) => `<tr><td><a href="#" data-go="${r.id}|${r.k}">${esc(r.name)}</a></td><td>${esc(r.dist)}</td><td>${esc(r.type)}</td><td>${esc(r.op)}</td><td>${esc(r.status)}</td><td>${esc(r.season)}</td><td class="small">${esc(r.hours)}</td><td>${r.acc}</td><td>${r.cs}</td><td>${r.ag}</td><td>${r.mf}</td><td>${r.late}</td><td>${r.counted}</td></tr>`).join("")}</tbody></table></div>`;
+  box.innerHTML = `<div class="tw"><table class="mlist ltab"><thead><tr>${C.map(([c, t]) => `<th><button class="sortb" data-sort="${c}">${t}<span class="so${LST.sort === c ? " on" : ""}">${LST.sort === c ? (c === "near" ? (LST.dir > 0 ? "nearest" : "farthest") : LST.dir > 0 ? "A→Z" : "Z→A") : "⇅"}</span></button></th>`).join("")}</tr></thead><tbody>${rows.slice(0, 1500).map((r) => `<tr>${LST.me ? `<td class="v6near">${r.near === Infinity ? "–" : r.near * 3.28084 < 1000 ? (Math.round((r.near * 3.28084) / 10) * 10).toLocaleString() + " ft" : (r.near / 1609.344).toFixed(1) + " mi"}</td>` : ""}<td><a href="#" data-go="${r.id}|${r.k}">${esc(r.name)}</a></td><td>${esc(r.dist)}</td><td>${esc(r.type)}</td><td>${esc(r.op)}</td><td>${esc(r.status)}</td><td>${esc(r.season)}</td><td class="small">${esc(r.hours)}</td><td>${r.acc}</td><td>${r.cs}</td><td>${r.ag}</td><td>${r.mf}</td><td>${r.late}</td><td>${r.counted}</td></tr>`).join("")}</tbody></table></div>`;
   $("lsD").onclick = () => { LST.scope = "district"; listRender(); };
   $("lsA").onclick = () => { LST.scope = "all"; $("listBox").innerHTML = `<p class="small">Loading every district…</p>`; setTimeout(listRender, 20); };
   $("lsQ").oninput = (e) => { LST.q = e.target.value; clearTimeout(LST.t); LST.t = setTimeout(() => { listRender(); const i = $("lsQ"); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 250); };
@@ -13548,8 +13562,23 @@ ${[["restroom", "A restroom is missing, closed or listed wrong"], ["block", "A b
   /* ---------- 14. Directory: closest restroom to me ---------- */
   function listMe() {
     const lc = $("listCtl"); if (!lc || $("v6meList")) return;
-    lc.insertAdjacentHTML("afterbegin", `<div class="btnrow v6merow"><button type="button" class="btn pri" id="v6meList">◎ Closest restroom to me</button><span class="small">Opens the map, finds the nearest open restroom and circles it.</span></div>`);
-    $("v6meList").onclick = () => { location.hash = "map"; try { tab(); } catch (e) {} meFind(); };
+    // 6s: stays on the Directory: shares the location, then lists every restroom in NYC nearest first
+    const on = !!LST.me;
+    lc.insertAdjacentHTML("afterbegin", `<div class="btnrow v6merow"><button type="button" class="btn pri" id="v6meList">◎ Closest restroom to me</button><span class="small" id="v6meMsg">${on ? `Sorted nearest first from your location (straight-line distance). <a href="#" id="v6meClr">Back to A–Z</a>` : "Sorts the list by distance from you."}</span></div>`);
+    $("v6meList").onclick = () => {
+      const m = $("v6meMsg");
+      if (!navigator.geolocation) { if (m) m.textContent = "This browser cannot share its location. Search a name or district instead."; return; }
+      if (m) m.textContent = "Finding you…";
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          LST.me = [pos.coords.longitude, pos.coords.latitude]; LST.sort = "near"; LST.dir = 1;
+          if (LST.scope !== "all") { LST.scope = "all"; $("listBox").innerHTML = `<p class="small">Loading every district…</p>`; setTimeout(listRender, 20); } else listRender();
+        },
+        () => { const m2 = $("v6meMsg"); if (m2) m2.textContent = "Location was not shared. Search a name or district instead."; },
+        { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 }
+      );
+    };
+    const clr = $("v6meClr"); if (clr) clr.onclick = (e) => { e.preventDefault(); LST.me = null; if (LST.sort === "near") { LST.sort = "name"; LST.dir = 1; } listRender(); };
   }
   const _listRender2 = window.listRender;
   if (_listRender2) window.listRender = function () { _listRender2.apply(this, arguments); try { listMe(); } catch (e) {} };
@@ -13579,6 +13608,8 @@ ${[["restroom", "A restroom is missing, closed or listed wrong"], ["block", "A b
   const badge = document.querySelector(".proto"); if (badge) badge.textContent = "v6.0";
   try { render(); } catch (e) {}
   window.V6 = { CITY, enterCity, leaveCity, openDistrict, gOpen, nearestOf, showRest };
+  // 6t: everything is laid out; show the page (it was hidden so the older layout never flashes on first load)
+  requestAnimationFrame(() => root.classList.remove("v6boot"));
 })();
 </script>
 </body>
